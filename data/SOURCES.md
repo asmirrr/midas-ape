@@ -47,6 +47,17 @@ python3 scripts/fetch_data.py
 
 This overwrites `data/market_data.csv` with the latest completed sessions. It needs internet access and the standard library only. The dashboard timestamp is regenerated whenever you run `python3 -m midas_ape report`.
 
+The fetcher fails with an error instead of writing a broken file when an endpoint returns an unexpected payload, the history is too short, the newest completed session is more than 7 days old, or the result is older or shorter than the snapshot already on disk.
+
+## Automated refresh
+
+The GitHub Action in [`.github/workflows/refresh.yml`](../.github/workflows/refresh.yml) keeps the snapshot and dashboard current:
+
+- **Schedule:** Tuesday to Saturday at 06:17 UTC, after the daily UTC close.
+- **Manual run:** Actions tab → **Refresh snapshot** → **Run workflow**.
+- **Steps:** run `python3 scripts/fetch_data.py`, run `python3 -m midas_ape report`, then commit `data/market_data.csv` and `docs/` to `main` if anything changed.
+- **Failure:** the job fails and writes a failure summary. Nothing is committed, so the live site keeps the last good snapshot.
+
 ## Known limitations
 
 - **Survivorship in the basket.** The six coins are liquid Binance pairs chosen with hindsight. Memecoins that collapsed, delisted or never reached Binance are absent. The −84.1% basket return is therefore likely optimistic for memecoins, not pessimistic.

@@ -36,7 +36,7 @@ Costs are charged on every trade: **10 bps** on gold and **40 bps** on each meme
 
 ## Right now
 
-Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live trading feed.
+Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot and rebuilds this dashboard every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
 
 | | |
 |---|---|
@@ -126,6 +126,7 @@ Useful flags on `backtest` and `report`: `--lookback 63`, `--no-froth`, `--open-
 midas_ape/            # engine, data loader, paper map, report builder, CLI
 web/                  # dashboard template, styles and renderer source
 scripts/fetch_data.py # rebuilds data/market_data.csv from public endpoints
+.github/workflows/refresh.yml # scheduled and manual snapshot refresh
 data/                 # bundled snapshot + source notes
 research/papers.md    # annotated bibliography
 tests/                # 10 unit tests, including a no-lookahead shock test
