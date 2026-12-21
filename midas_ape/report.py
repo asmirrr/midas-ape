@@ -26,6 +26,19 @@ SOURCES_PATH = ROOT / "data" / "SOURCES.md"
 FETCH_META_PATH = ROOT / "data" / "fetch_meta.json"
 GITHUB_URL = "https://github.com/asmirrr/midas-ape"
 
+# Per xaus.com's history documentation at fetch time, XAUUSD daily candles before
+# this date come from COMEX gold futures and from this date from xaus.com's own
+# 5-minute quotes.
+XAU_SEAM_DATE = "2026-11-23"
+
+# Midas Meter component maxima, matching the engine's scoring.
+METER_MAX = 100
+METER_TREND_PTS = 35.0
+METER_BREADTH_PTS = 25.0
+METER_CALM_PTS = 20.0
+METER_SOBRIETY_PTS = 20.0
+METER_GATE_CAP = METER_TREND_PTS
+
 
 def _round_list(values: list[float], digits: int) -> list[float]:
     return [round(float(v), digits) for v in values]
@@ -191,6 +204,7 @@ def build_report(
             "license": "MIT",
             "data_start": data.dates[0],
             "data_end": data.dates[-1],
+            "xau_seam_date": XAU_SEAM_DATE,
             "data_points": data.n,
             "signal_start": result.chart_dates[0],
             "backtest_start": data.dates[result.start_index],
@@ -288,6 +302,27 @@ def _percent(value: float, digits: int = 1, signed: bool = False) -> str:
 
 def _decimal(value: float, digits: int = 2) -> str:
     return f"{value:.{digits}f}".replace("-", "\u2212")
+
+
+_COUNT_WORDS = {
+    0: "zero",
+    1: "one",
+    2: "two",
+    3: "three",
+    4: "four",
+    5: "five",
+    6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+    10: "ten",
+    11: "eleven",
+    12: "twelve",
+}
+
+
+def _count_word(value: int) -> str:
+    return _COUNT_WORDS.get(value, str(value))
 
 
 def _readme_right_now(report_data: dict) -> str:
@@ -402,6 +437,133 @@ def _readme_scorecard(report_data: dict) -> str:
     return "\n".join(lines)
 
 
+def _readme_coin_basket(report_data: dict) -> str:
+    coins = report_data["params"]["coins"]
+    tickers = ", ".join(f"`{coin.upper()}`" for coin in coins)
+    return f"{_count_word(len(coins))} memecoins ({tickers})"
+
+
+def _readme_house_lookback(report_data: dict) -> str:
+    return f"{report_data['params']['trend_lookback']}-session"
+
+
+def _readme_papers_count(report_data: dict) -> str:
+    return f"{_count_word(len(report_data['papers']))} research papers"
+
+
+def _readme_papers_heading(report_data: dict) -> str:
+    count = _count_word(len(report_data["papers"])).capitalize()
+    return f"{count} papers shape the rules."
+
+
+def _readme_research_lookback(report_data: dict) -> str:
+    return f"{report_data['params']['trend_lookback']}-session"
+
+
+def _readme_target_vol(report_data: dict) -> str:
+    target = report_data["params"]["target_vol"]
+    return f"{target:.0%} annualized volatility target" if target else "volatility target"
+
+
+def _readme_regime_intro(report_data: dict) -> str:
+    lookback = report_data["params"]["trend_lookback"]
+    return (
+        f"Midas Ape reads two {lookback}-session trends at each close and sorts the week into one of "
+        f"{_count_word(len(REGIME_ORDER))} regimes:"
+    )
+
+
+def _readme_regimes(report_data: dict) -> str:
+    params = report_data["params"]
+    ape = params["ape_sleeve"]
+    gold = 1.0 - ape
+    target_vol = params["target_vol"]
+    scale = (
+        f"volatility-scaled to a {target_vol:.0%} annualized target"
+        if target_vol
+        else "volatility-scaled"
+    )
+    rows = (
+        ("Midas Party", "Up", "Up", f"{gold:.0%} gold + {ape:.0%} ape sleeve, {scale}"),
+        ("Gold Vault", "Up", "Down", "Gold only, up to 100%, volatility-scaled"),
+        ("Ape Mirage", "Down", "Up", "100% cash. The apes are bouncing, but the gold gate is shut"),
+        ("Bear Cave", "Down", "Down", "100% cash. Nothing is invited"),
+    )
+    lines = [
+        "| Regime | Gold trend | Ape trend | What the portfolio does |",
+        "|---|---|---|---|",
+        *(f"| **{name}** | {gold_trend} | {ape_trend} | {what} |" for name, gold_trend, ape_trend, what in rows),
+    ]
+    return "\n".join(lines)
+
+
+def _readme_refinements(report_data: dict) -> str:
+    params = report_data["params"]
+    target_vol = params["target_vol"]
+    vol_text = (
+        f"is {target_vol:.0%} annualized" if target_vol else "has no fixed target"
+    )
+    froth_tax = params["froth_tax"]
+    froth_action = "halved" if froth_tax == 0.5 else f"scaled by {froth_tax:.0%}"
+    lines = [
+        "- **The Midas Filter.** The ape sleeve is never allowed on its own, even if the basket is ripping. "
+        "Gold's trend is the bouncer.",
+        f"- **The Froth Tax.** If the basket's {params['froth_lookback']}-session return is more than "
+        f"{params['froth_z']:g} standard deviations above its prior {params['froth_window']}-observation norm, "
+        f"the ape sleeve is {froth_action}. It is a crude, mechanical way to fade lottery-ticket behaviour.",
+        "- **Volatility targeting, not leverage.** The risk sleeve is scaled so its estimated "
+        f"{params['vol_lookback']}-session portfolio volatility {vol_text}. Scaling is capped at 100% exposure; "
+        "anything left over sits in cash. Weights drift between weekly rebalances.",
+    ]
+    return "\n".join(lines)
+
+
+def _readme_costs(report_data: dict) -> str:
+    params = report_data["params"]
+    return (
+        f"Costs are charged on every trade: **{_bps(params['cost_gold'])} bps** on gold and "
+        f"**{_bps(params['cost_ape'])} bps** on each memecoin."
+    )
+
+
+def _readme_meter(report_data: dict) -> str:
+    return (
+        f"The **Midas Meter** is a 0\u2013{METER_MAX:g} permission gauge for ape risk: "
+        f"trend ({METER_TREND_PTS:g} points), breadth ({METER_BREADTH_PTS:g}), calm ({METER_CALM_PTS:g}) "
+        f"and sobriety ({METER_SOBRIETY_PTS:g} for not being frothy). When gold's gate is shut, the score is "
+        f"capped at {METER_GATE_CAP:g}. It is a dashboard toy, not a second trading signal."
+    )
+
+
+def _readme_limits(report_data: dict) -> str:
+    meta = report_data["meta"]
+    params = report_data["params"]
+    seam = meta["xau_seam_date"]
+    coin_count = _count_word(len(params["coins"]))
+    costs = f"{_bps(params['cost_gold'])}/{_bps(params['cost_ape'])} bps"
+    lines = [
+        "- **Short sample.** One gold bull run and one sharp gold/ape drawdown. The bootstrap says the Sharpe "
+        "estimate is very noisy.",
+        f"- **Survivorship-only basket.** The {coin_count} coins are liquid Binance pairs chosen with hindsight. "
+        "Dead or delisted memecoins are not in the data, so the basket result is probably kind to memecoins, not "
+        "harsh.",
+        f"- **XAUUSD data seam.** Per xaus.com's documentation, daily history before {seam} comes from COMEX gold "
+        f"futures and from {seam} from its own 5-minute quotes. It is indicative mid-market data, not your broker's "
+        "XAUUSD feed. See [data/SOURCES.md](data/SOURCES.md).",
+        "- **Alignment.** Dates are XAUUSD trading days. Memecoin closes are daily UTC candles, so a return "
+        "between two gold sessions includes any weekend move.",
+        f"- **Friction is simplified.** Fixed {costs} costs, no funding, borrow, slippage beyond those costs, taxes "
+        "or stablecoin depegs. Weekly close-to-close execution is assumed.",
+        "- **Researcher degrees of freedom.** Parameters were fixed in advance of the final report, but they were "
+        "chosen by a human looking at the same data. The sensitivity and ablation tables exist so you can see how "
+        "fragile each choice is. This is not a clean out-of-sample test.",
+        "- **Papers are borrowed mechanisms, not proofs.** Moskowitz et al. never traded memecoins; Baur & "
+        "McDermott tested gold against equities; Bali et al. studied lottery stocks. The research map marks each "
+        "stretch.",
+    ]
+    return "\n".join(lines)
+
+
 def _replace_marked_block(text: str, name: str, body: str, filename: str) -> str:
     start_marker = f"<!-- {name}:start -->"
     end_marker = f"<!-- {name}:end -->"
@@ -463,14 +625,15 @@ def _sources_warmup(report_data: dict) -> str:
 
 def _sources_xauusd(report_data: dict) -> str:
     lookback = report_data["params"]["trend_lookback"]
+    seam = report_data["meta"]["xau_seam_date"]
     lines = [
         "- **Endpoint:** `GET https://xaus.com/api/v1/history` (public, no API key).",
         "- **What it returns:** daily closes for XAUUSD over roughly five years, described by xaus.com as indicative "
         "mid-market data.",
         "- **How the fetcher uses it:** keeps completed UTC sessions only (drops the current UTC day), and requires at "
         "least 500 closes.",
-        "- **Instrument seam:** per xaus.com's history documentation at fetch time, candles before **2026-11-23** are "
-        "built from COMEX gold futures, and candles from **2026-11-23** onward are built from xaus.com's own 5-minute "
+        f"- **Instrument seam:** per xaus.com's history documentation at fetch time, candles before **{seam}** are "
+        f"built from COMEX gold futures, and candles from **{seam}** onward are built from xaus.com's own 5-minute "
         f"price archive. This is a source change inside the sample and can affect levels, volatility and the "
         f"{lookback}-session trend around the seam.",
         "- **Rate limit:** xaus.com lists 20 requests per minute for history. The fetcher makes one request for XAUUSD, "
@@ -509,6 +672,7 @@ def _sources_limits(report_data: dict) -> str:
     params = report_data["params"]
     metrics = {item["id"]: item for item in report_data["metrics"]}
     coin_count = len(params["coins"])
+    seam = meta["xau_seam_date"]
     basket_return = _percent(metrics["ape_basket"]["total_return"], signed=True)
     lines = [
         f"- **Survivorship in the basket.** The {coin_count} coins are liquid Binance pairs chosen with hindsight. "
@@ -516,7 +680,7 @@ def _sources_limits(report_data: dict) -> str:
         f"The {basket_return} basket return is therefore likely optimistic for memecoins, not pessimistic.",
         "- **XAUUSD proxy risk.** xaus.com's indicative mid-market series is not the same as a broker's XAUUSD CFD or "
         "spot feed. Spreads, rollover, contract specifications and session boundaries differ. The COMEX-to-first-party "
-        "seam on 2026-11-23 is a real discontinuity in the source, not a market event.",
+        f"seam on {seam} is a real discontinuity in the source, not a market event.",
         "- **Stablecoin and exchange risk.** Memecoin prices are quoted in USDT on Binance. A USDT depeg, exchange "
         "outage, delisting or withdrawal freeze is not modelled.",
         f"- **Cost model.** The engine charges fixed costs of {_bps(params['cost_gold'])} bps on gold and "
@@ -532,11 +696,41 @@ def _sources_limits(report_data: dict) -> str:
     return "\n".join(lines)
 
 
+def _replace_marked_inline(text: str, name: str, body: str, filename: str) -> str:
+    start_marker = f"<!-- {name}:start -->"
+    end_marker = f"<!-- {name}:end -->"
+    if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+        raise ValueError(f"{filename} must contain one {start_marker} and one {end_marker}")
+    head, rest = text.split(start_marker, 1)
+    _, tail = rest.split(end_marker, 1)
+    return f"{head}{start_marker}{body}{end_marker}{tail}"
+
+
 def render_readme(report_data: dict, readme_path: Path | None = None) -> str:
-    """Regenerate the 'Right now' and 'Scorecard' blocks in README.md."""
+    """Regenerate the data- and settings-driven blocks in README.md."""
     path = Path(readme_path) if readme_path else README_PATH
     text = path.read_text(encoding="utf-8")
-    for name, builder in (("right-now", _readme_right_now), ("scorecard", _readme_scorecard)):
+    inline_blocks = (
+        ("coin-basket", _readme_coin_basket),
+        ("house-lookback", _readme_house_lookback),
+        ("papers-count", _readme_papers_count),
+        ("papers-heading", _readme_papers_heading),
+        ("research-lookback", _readme_research_lookback),
+        ("target-vol", _readme_target_vol),
+        ("regime-intro", _readme_regime_intro),
+        ("costs", _readme_costs),
+    )
+    block_blocks = (
+        ("regimes", _readme_regimes),
+        ("refinements", _readme_refinements),
+        ("meter", _readme_meter),
+        ("right-now", _readme_right_now),
+        ("scorecard", _readme_scorecard),
+        ("limits", _readme_limits),
+    )
+    for name, builder in inline_blocks:
+        text = _replace_marked_inline(text, name, builder(report_data), "README.md")
+    for name, builder in block_blocks:
         text = _replace_marked_block(text, name, builder(report_data), "README.md")
     path.write_text(text, encoding="utf-8")
     return str(path)
