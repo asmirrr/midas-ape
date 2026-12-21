@@ -21,6 +21,7 @@ from .papers import PAPERS
 ROOT = Path(__file__).resolve().parents[1]
 WEB_DIR = ROOT / "web"
 SITE_DIR = ROOT / "docs"
+README_PATH = ROOT / "README.md"
 GITHUB_URL = "https://github.com/asmirrr/midas-ape"
 
 
@@ -267,3 +268,148 @@ def render_report(
         encoding="utf-8",
     )
     return {"html": str(html_path), "json": str(json_path)}
+
+
+README_METRIC_LABELS = {
+    "midas_ape": "Midas Ape",
+    "xauusd": "XAUUSD buy & hold",
+    "static_80_20": "Static 80/20 (gold / apes)",
+    "ape_basket": "Equal-weight memecoin basket",
+    "gold_timer": "Gold timer only (no ape sleeve)",
+}
+
+
+def _percent(value: float, digits: int = 1, signed: bool = False) -> str:
+    sign = "+" if signed else ""
+    return f"{value * 100:{sign}.{digits}f}%".replace("-", "\u2212")
+
+
+def _decimal(value: float, digits: int = 2) -> str:
+    return f"{value:.{digits}f}".replace("-", "\u2212")
+
+
+def _readme_right_now(report_data: dict) -> str:
+    meta = report_data["meta"]
+    current = report_data["current"]
+    params = report_data["params"]
+    lookback = params["trend_lookback"]
+    coin_count = len(params["coins"])
+    breadth_up = int(round(current["breadth"] * coin_count))
+    gate = "open" if current["gate_open"] else "shut"
+    froth = "on" if current["froth"] else "off"
+    froth_z = f"{current['froth_z']:+.2f}".replace("-", "\u2212")
+    lines = [
+        f"Signals use the bundled snapshot, which ends **{meta['data_end']}**. This is not a live trading feed. "
+        "A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section and "
+        "the scorecard below every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start "
+        "it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch "
+        "fails, the job fails and nothing is committed, so the site keeps the last good snapshot.",
+        "",
+        "| | |",
+        "|---|---|",
+        f"| **Regime** | **{current['regime_name']}** \u2014 \"{current['headline']}\" |",
+        f"| **Midas Meter** | **{current['meter']} / 100 \u2014 {current['meter_label']}** (gold gate: **{gate}**) |",
+        f"| **Next target** | {current['target_gold']:.0%} gold \u00b7 {current['target_ape']:.0%} apes \u00b7 {current['target_cash']:.0%} cash |",
+        f"| **Gold {lookback}-session trend** | {_percent(current['gold_mom'], signed=True)} |",
+        f"| **Ape basket {lookback}-session trend** | {_percent(current['ape_mom'], signed=True)} |",
+        f"| **Breadth** | {breadth_up} of {coin_count} coins above their {lookback}-session trend |",
+        f"| **Froth gauge** | z = {froth_z}, {froth} |",
+    ]
+    return "\n".join(lines)
+
+
+def _readme_scorecard(report_data: dict) -> str:
+    meta = report_data["meta"]
+    stats = report_data["stats"]
+    metric_rows = []
+    for item in report_data["metrics"]:
+        label = README_METRIC_LABELS[item["id"]]
+        cells = [
+            _percent(item["total_return"], signed=True),
+            _percent(item["cagr"]),
+            _percent(item["volatility"]),
+            _decimal(item["sharpe"]),
+            _percent(item["max_drawdown"], signed=True),
+            _decimal(item["calmar"]),
+        ]
+        if item["id"] == "midas_ape":
+            metric_rows.append(f"| **{label}** | " + " | ".join(f"**{c}**" for c in cells) + " |")
+        else:
+            metric_rows.append(f"| {label} | " + " | ".join(cells) + " |")
+
+    ablations = {row["id"]: row for row in report_data["ablations"]["rows"]}
+    full = ablations["full"]
+    gate = ablations["gate_open"]
+    no_ape = ablations["no_ape_sleeve"]
+    no_froth = ablations["no_froth"]
+    no_vol = ablations["no_vol_target"]
+
+    sensitivity = report_data["sensitivity"]
+    sens_rows = sensitivity["rows"]
+    lookbacks = " / ".join(str(row["lookback"]) for row in sens_rows)
+    sharpes = " / ".join(_decimal(row["sharpe"]) for row in sens_rows)
+    default_sens = next((row for row in sens_rows if row["is_default"]), sens_rows[0])
+    boot = meta["bootstrap"]
+    points = len(report_data["series"]["dates"])
+    regimes = " \u00b7 ".join(f"{r['name']} {r['days']}" for r in report_data["regimes"])
+
+    lines = [
+        f"Default run: **{meta['backtest_start']} \u2192 {meta['backtest_end']}**, {meta['days']} return sessions, "
+        "net of costs, long only, no leverage.",
+        "",
+        "| Portfolio | Total | CAGR | Volatility | Sharpe | Max drawdown | Calmar |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        *metric_rows,
+        "",
+        f"Over the run, average weights were **{_percent(stats['avg_gold'])} gold, {_percent(stats['avg_ape'])} apes "
+        f"and {_percent(stats['avg_cash'])} cash**. The strategy rebalanced {stats['n_rebalances']} times, turned over "
+        f"about **{stats['turnover_annual']:.1f}\u00d7 per year**, and paid **{stats['total_cost'] * 100:.2f}% of starting "
+        f"capital** in costs ({stats['cost_annual'] * 100:.2f}% per year). The Froth Tax was active on "
+        f"{stats['froth_days']} of {meta['days']} sessions.",
+        "",
+        f"Closing sessions spent in each regime: {regimes} (of {points} chart points).",
+        "",
+        "### What the receipts say",
+        "",
+        "- **Gold gate.** Letting apes in during Ape Mirage (when gold is falling but apes are rising) gives Sharpe "
+        f"**{_decimal(gate['sharpe'])}** vs **{_decimal(full['sharpe'])}** and total return "
+        f"**{_percent(gate['total_return'], signed=True)}** vs **{_percent(full['total_return'], signed=True)}** "
+        "for the default rule.",
+        "- **Ape sleeve.** Removing it completely (gold timer only) gives Sharpe "
+        f"**{_decimal(no_ape['sharpe'])}** and CAGR **{_percent(no_ape['cagr'])}**, vs **{_decimal(full['sharpe'])}** "
+        f"and **{_percent(full['cagr'])}** for the default rule.",
+        "- **Froth Tax.** Turning it off gives Sharpe "
+        f"**{_decimal(no_froth['sharpe'])}** vs **{_decimal(full['sharpe'])}** and total return "
+        f"**{_percent(no_froth['total_return'], signed=True)}** vs "
+        f"**{_percent(full['total_return'], signed=True)}** for the default rule.",
+        "- **Volatility targeting.** With it off, CAGR is **"
+        f"{_percent(no_vol['cagr'])}** (vs **{_percent(full['cagr'])}**), volatility "
+        f"**{_percent(no_vol['volatility'])}** (vs **{_percent(full['volatility'])}**) and max drawdown "
+        f"**{_percent(no_vol['max_drawdown'], signed=True)}** (vs "
+        f"**{_percent(full['max_drawdown'], signed=True)}**).",
+        f"- **Lookback.** On a common window ({sensitivity['start']} \u2192 {sensitivity['end']}), Sharpe for "
+        f"{lookbacks} sessions is **{sharpes}**. Gold buy-and-hold on that window has Sharpe "
+        f"{_decimal(default_sens['gold_sharpe'])}.",
+        "- **Uncertainty.** A stationary block bootstrap "
+        f"({boot['n_boot']:,} resamples, block length {boot['block']}, seed {boot['seed']}) gives a 90% Sharpe "
+        f"interval of **{_decimal(boot['sharpe_ci90'][0])} to {_decimal(boot['sharpe_ci90'][1])}** and a CAGR interval "
+        f"of **{_percent(boot['cagr_ci90'][0])} to {_percent(boot['cagr_ci90'][1])}**. A {meta['years']:.1f}-year "
+        "sample cannot settle an argument.",
+    ]
+    return "\n".join(lines)
+
+
+def render_readme(report_data: dict, readme_path: Path | None = None) -> str:
+    """Regenerate the 'Right now' and 'Scorecard' blocks in README.md."""
+    path = Path(readme_path) if readme_path else README_PATH
+    text = path.read_text(encoding="utf-8")
+    for name, builder in (("right-now", _readme_right_now), ("scorecard", _readme_scorecard)):
+        start_marker = f"<!-- {name}:start -->"
+        end_marker = f"<!-- {name}:end -->"
+        if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+            raise ValueError(f"README.md must contain one {start_marker} and one {end_marker}")
+        head, rest = text.split(start_marker, 1)
+        _, tail = rest.split(end_marker, 1)
+        text = f"{head}{start_marker}\n{builder(report_data)}\n{end_marker}{tail}"
+    path.write_text(text, encoding="utf-8")
+    return str(path)
