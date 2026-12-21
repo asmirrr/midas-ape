@@ -37,7 +37,7 @@ Costs are charged on every trade: **10 bps** on gold and **40 bps** on each meme
 ## Right now
 
 <!-- right-now:start -->
-Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section and the scorecard below every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
+Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section, the scorecard below and the snapshot table in `data/SOURCES.md` every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
 
 | | |
 |---|---|

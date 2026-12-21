@@ -10,7 +10,7 @@ from pathlib import Path
 from .config import Params
 from .data import load_market_data
 from .engine import REGIMES, run_backtest
-from .report import SITE_DIR, build_report, render_readme, render_report
+from .report import SITE_DIR, build_report, render_readme, render_report, render_sources
 
 
 def _pct(value: float, digits: int = 1) -> str:
@@ -53,8 +53,9 @@ def _report(data_path: str | None, lookback: int, no_froth: bool, open_gate: boo
     report = build_report(data, params)
     paths = render_report(report)
     readme = render_readme(report)
+    sources = render_sources(report)
     perf = next(m for m in report["metrics"] if m["id"] == "midas_ape")
-    for written in (paths["html"], paths["json"], readme):
+    for written in (paths["html"], paths["json"], readme, sources):
         p = Path(written)
         print(f"Wrote {p.relative_to(Path.cwd()) if p.is_relative_to(Path.cwd()) else written}")
     print(
@@ -101,10 +102,12 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--no-froth", action="store_true", help="Disable the Froth Tax")
         p.add_argument("--open-gate", action="store_true", help="Invest in apes during Ape Mirage")
 
-    bt = sub.add_parser("backtest", help="Print the backtest scorecard and current call")
+    bt = sub.add_parser("backtest", help="Print the scorecard and current call")
     add_common(bt)
 
-    rep = sub.add_parser("report", help="Build docs/index.html, docs/report.json and the README numbers")
+    rep = sub.add_parser(
+        "report", help="Build docs/index.html, docs/report.json, the README numbers and the SOURCES snapshot table"
+    )
     add_common(rep)
 
     srv = sub.add_parser("serve", help="Serve the built dashboard from docs/")

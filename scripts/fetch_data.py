@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "market_data.csv"
+META = ROOT / "data" / "fetch_meta.json"
 MAX_STALE_DAYS = 7  # covers weekends and short market holidays
 
 XAU_URL = "https://xaus.com/api/v1/history"
@@ -143,7 +144,10 @@ def main() -> None:
         writer.writerow(["date", "xauusd", *COINS])
         for day in dates:
             writer.writerow([day, f"{xau[day]:.2f}", *(f"{coins[n][day]:.12g}" for n in COINS)])
+    meta_tmp = META.with_suffix(".json.tmp")
+    meta_tmp.write_text(json.dumps({"fetched_date": today}, indent=2) + "\n", encoding="utf-8")
     tmp.replace(OUT)
+    meta_tmp.replace(META)
 
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(dates)} rows, {dates[0]} to {dates[-1]}")
 
