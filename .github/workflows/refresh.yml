@@ -1,0 +1,66 @@
+name: Refresh snapshot
+
+on:
+  schedule:
+    # Tuesday to Saturday, 06:17 UTC: after the daily UTC close, so the
+    # previous session is complete. GitHub cron always runs in UTC.
+    - cron: "17 6 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Fetch market data
+        run: python3 scripts/fetch_data.py
+
+      - name: Rebuild dashboard
+        run: python3 -m midas_ape report
+
+      - name: Commit updated data and docs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market_data.csv docs
+          if git diff --cached --quiet; then
+            echo "No changes to data/market_data.csv or docs/." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          through="$(tail -n 1 data/market_data.csv | cut -d, -f1)"
+          git commit -m "Refresh market snapshot and dashboard (data through ${through})"
+          git push
+          {
+            echo "### Snapshot refreshed"
+            echo ""
+            echo "Latest completed session: ${through}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report failure
+        if: failure()
+        run: |
+          {
+            echo "### Snapshot refresh failed"
+            echo ""
+            echo "The fetch or rebuild failed, so nothing was committed."
+            echo "The live dashboard still shows the last good snapshot."
+            echo "Open the log of the failed step for the error."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Snapshot refresh failed; no data or docs were committed."

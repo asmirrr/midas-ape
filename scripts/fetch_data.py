@@ -20,11 +20,12 @@ import json
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "market_data.csv"
+MAX_STALE_DAYS = 7  # covers weekends and short market holidays
 
 XAU_URL = "https://xaus.com/api/v1/history"
 BINANCE_URL = "https://data-api.binance.vision/api/v3/klines"
@@ -99,6 +100,27 @@ def fetch_coin(symbol: str, today: str) -> dict[str, float]:
     return closes
 
 
+def _existing_dates() -> list[str]:
+    if not OUT.exists():
+        return []
+    with OUT.open(newline="", encoding="utf-8") as handle:
+        return [row["date"] for row in csv.DictReader(handle) if row.get("date")]
+
+
+def check_freshness(dates: list[str], today: str) -> None:
+    """Fail loudly when upstream data is stale or worse than the file on disk."""
+    age = (date.fromisoformat(today) - date.fromisoformat(dates[-1])).days
+    if age > MAX_STALE_DAYS:
+        raise RuntimeError(
+            f"Latest completed session is {dates[-1]} ({age} days before {today}); upstream data looks stale"
+        )
+    old = _existing_dates()
+    if old and dates[-1] < max(old):
+        raise RuntimeError(f"Fetched data ends {dates[-1]}, older than the existing snapshot ({max(old)})")
+    if old and len(dates) < len(old):
+        raise RuntimeError(f"Fetched {len(dates)} rows, fewer than the existing snapshot ({len(old)} rows)")
+
+
 def main() -> None:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     print(f"Fetching XAUUSD daily history (completed sessions before {today})...")
@@ -112,13 +134,16 @@ def main() -> None:
     dates = sorted(set(xau).intersection(*(set(series) for series in coins.values())))
     if len(dates) < 300:
         raise RuntimeError(f"Only {len(dates)} common dates after alignment")
+    check_freshness(dates, today)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUT.open("w", newline="", encoding="utf-8") as handle:
+    tmp = OUT.with_suffix(".csv.tmp")
+    with tmp.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["date", "xauusd", *COINS])
         for day in dates:
             writer.writerow([day, f"{xau[day]:.2f}", *(f"{coins[n][day]:.12g}" for n in COINS)])
+    tmp.replace(OUT)
 
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(dates)} rows, {dates[0]} to {dates[-1]}")
 
