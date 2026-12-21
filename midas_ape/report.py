@@ -426,9 +426,14 @@ def _fetched_label(report_data: dict, fetch_meta_path: Path | None = None) -> st
     return f"{fetched} UTC"
 
 
+def _bps(value: float) -> str:
+    return f"{value * 10000:.1f}".rstrip("0").rstrip(".")
+
+
 def _sources_snapshot(report_data: dict, fetch_meta_path: Path | None = None) -> str:
     meta = report_data["meta"]
     params = report_data["params"]
+    coin_count = len(params["coins"])
     columns = ", ".join(["date", "xauusd", *params["coins"]])
     lines = [
         "| | |",
@@ -439,9 +444,90 @@ def _sources_snapshot(report_data: dict, fetch_meta_path: Path | None = None) ->
         f"| Last date | {meta['data_end']} |",
         f"| Fetched | {_fetched_label(report_data, fetch_meta_path)} |",
         f"| Columns | `{columns}` |",
-        "| Dates | XAUUSD trading days (inner join with all six memecoin series) |",
+        f"| Dates | XAUUSD trading days (inner join with all {coin_count} memecoin series) |",
         f"| Backtest window | first return {meta['backtest_start']}, last {meta['backtest_end']} "
         f"({meta['days']} sessions) |",
+    ]
+    return "\n".join(lines)
+
+
+def _sources_warmup(report_data: dict) -> str:
+    meta = report_data["meta"]
+    params = report_data["params"]
+    return (
+        f"The first {params['warmup']} closes are used to warm up the {params['trend_lookback']}-session trend, "
+        f"{params['vol_lookback']}-session volatility and {params['froth_window']}-observation froth window, so the "
+        f"first signal is dated {meta['signal_start']} and the first return is {meta['backtest_start']}."
+    )
+
+
+def _sources_xauusd(report_data: dict) -> str:
+    lookback = report_data["params"]["trend_lookback"]
+    lines = [
+        "- **Endpoint:** `GET https://xaus.com/api/v1/history` (public, no API key).",
+        "- **What it returns:** daily closes for XAUUSD over roughly five years, described by xaus.com as indicative "
+        "mid-market data.",
+        "- **How the fetcher uses it:** keeps completed UTC sessions only (drops the current UTC day), and requires at "
+        "least 500 closes.",
+        "- **Instrument seam:** per xaus.com's history documentation at fetch time, candles before **2026-11-23** are "
+        "built from COMEX gold futures, and candles from **2026-11-23** onward are built from xaus.com's own 5-minute "
+        f"price archive. This is a source change inside the sample and can affect levels, volatility and the "
+        f"{lookback}-session trend around the seam.",
+        "- **Rate limit:** xaus.com lists 20 requests per minute for history. The fetcher makes one request for XAUUSD, "
+        "so this is not a constraint.",
+    ]
+    return "\n".join(lines)
+
+
+def _sources_memecoins(report_data: dict) -> str:
+    coin_count = len(report_data["params"]["coins"])
+    lines = [
+        "- **Endpoint:** `GET https://data-api.binance.vision/api/v3/klines` (Binance Vision public market data, no "
+        "API key).",
+        "- **Pairs:** `DOGEUSDT`, `SHIBUSDT`, `PEPEUSDT`, `BONKUSDT`, `FLOKIUSDT`, `WIFUSDT`.",
+        "- **What it returns:** daily UTC candles. The fetcher uses the close (field 5 of each kline) and pages through "
+        "results 1,000 candles at a time.",
+        "- **Completed sessions only:** the current UTC day is dropped.",
+        f"- **Basket construction:** the {coin_count} coins are equal-weighted and rebalanced inside the basket daily "
+        "using each coin's own close-to-close return. The engine then holds the basket with drifting weights between "
+        "weekly strategy rebalances.",
+    ]
+    return "\n".join(lines)
+
+
+def _sources_alignment(report_data: dict) -> str:
+    meta = report_data["meta"]
+    coin_count = len(report_data["params"]["coins"])
+    return (
+        "The snapshot is an **inner join**: a date survives only if XAUUSD and all "
+        f"{coin_count} memecoins have a completed daily close on it. That leaves {meta['data_points']} common dates."
+    )
+
+
+def _sources_limits(report_data: dict) -> str:
+    meta = report_data["meta"]
+    params = report_data["params"]
+    metrics = {item["id"]: item for item in report_data["metrics"]}
+    coin_count = len(params["coins"])
+    basket_return = _percent(metrics["ape_basket"]["total_return"], signed=True)
+    lines = [
+        f"- **Survivorship in the basket.** The {coin_count} coins are liquid Binance pairs chosen with hindsight. "
+        "Memecoins that collapsed, delisted or never reached Binance are absent. "
+        f"The {basket_return} basket return is therefore likely optimistic for memecoins, not pessimistic.",
+        "- **XAUUSD proxy risk.** xaus.com's indicative mid-market series is not the same as a broker's XAUUSD CFD or "
+        "spot feed. Spreads, rollover, contract specifications and session boundaries differ. The COMEX-to-first-party "
+        "seam on 2026-11-23 is a real discontinuity in the source, not a market event.",
+        "- **Stablecoin and exchange risk.** Memecoin prices are quoted in USDT on Binance. A USDT depeg, exchange "
+        "outage, delisting or withdrawal freeze is not modelled.",
+        f"- **Cost model.** The engine charges fixed costs of {_bps(params['cost_gold'])} bps on gold and "
+        f"{_bps(params['cost_ape'])} bps on each memecoin whenever a weekly rebalance trades. It does not model "
+        "funding, borrow, spread widening, market impact, taxes, or slippage beyond those fixed rates.",
+        "- **Execution timing.** Signals use a completed close and the target applies from the next session. Weekly "
+        "rebalances happen at the last common trading day of an ISO week.",
+        f"- **Short history.** {meta['data_points']} rows cover one gold bull run and its recent reversal. Statistical "
+        "uncertainty is large; see the block-bootstrap interval in the dashboard.",
+        "- **No adjustment for papers.** The research notes describe findings; they are not re-estimated here. Check "
+        "the original papers and each provider's terms before relying on or redistributing the data.",
     ]
     return "\n".join(lines)
 
@@ -461,10 +547,18 @@ def render_sources(
     sources_path: Path | None = None,
     fetch_meta_path: Path | None = None,
 ) -> str:
-    """Regenerate the snapshot table in data/SOURCES.md."""
+    """Regenerate the data-driven sections of data/SOURCES.md."""
     path = Path(sources_path) if sources_path else SOURCES_PATH
     text = path.read_text(encoding="utf-8")
-    body = _sources_snapshot(report_data, fetch_meta_path)
-    text = _replace_marked_block(text, "snapshot", body, "data/SOURCES.md")
+    blocks = (
+        ("snapshot", _sources_snapshot(report_data, fetch_meta_path)),
+        ("warmup", _sources_warmup(report_data)),
+        ("xauusd", _sources_xauusd(report_data)),
+        ("memecoins", _sources_memecoins(report_data)),
+        ("alignment", _sources_alignment(report_data)),
+        ("limits", _sources_limits(report_data)),
+    )
+    for name, body in blocks:
+        text = _replace_marked_block(text, name, body, "data/SOURCES.md")
     path.write_text(text, encoding="utf-8")
     return str(path)
