@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midas Ape — Gold is the vault. Memes are the casino.</title>
+  <meta name="description" content="Midas Ape is a research-linked XAUUSD and memecoin regime rotator. Gold is the gatekeeper. A small ape sleeve is allowed only when both trends agree.">
+  <meta name="theme-color" content="#080d12">
+  <meta property="og:title" content="Midas Ape — Gold is the vault. Memes are the casino.">
+  <meta property="og:description" content="A research-linked XAUUSD and memecoin regime rotator with a Froth Tax, volatility targeting, and a very honest backtest.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/midas-ape.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e8b44c'/%3E%3Ccircle cx='22' cy='26' r='5' fill='%23080d12'/%3E%3Ccircle cx='42' cy='26' r='5' fill='%23080d12'/%3E%3Cpath d='M18 36c2-7 26-7 28 0 1 8-6 13-14 13s-15-5-14-13z' fill='%23080d12'/%3E%3C/svg%3E">
+  <style>
+/*__STYLES__*/
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Midas Ape home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="19" fill="#e8b44c"/>
+          <circle cx="11" cy="15" r="4.2" fill="#080d12"/>
+          <circle cx="29" cy="15" r="4.2" fill="#080d12"/>
+          <path d="M9.5 23c2-5.5 19-5.5 21 0 1.2 6.2-4.2 10.2-10.5 10.2S8.3 29.2 9.5 23z" fill="#080d12"/>
+          <circle cx="15.3" cy="24.5" r="1.4" fill="#e8b44c"/>
+          <circle cx="24.7" cy="24.5" r="1.4" fill="#e8b44c"/>
+          <path d="M15.5 30.2c2.8 1.2 6.2 1.2 9 0" fill="none" stroke="#e8b44c" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-word">MIDAS <span>APE</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#call">The call</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#playbook">Playbook</a>
+        <a href="#lab">Lab notes</a>
+        <a href="#research">Research</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="pill">v<span id="version">1.0</span> · research demo</span>
+        <a class="gh-link" id="github-link" href="https://github.com/asmirrr/midas-ape" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> XAUUSD × MEMECOINS · A CROSS-ASSET REGIME EXPERIMENT</p>
+        <h1 id="hero-title">Gold is the vault.<br><span class="h1-gold">Memes are the casino.</span><br><em>Gold decides who gets in.</em></h1>
+        <p class="hero-lede">Midas Ape is a small, research-linked quant system for two very different addictions. It trades spot gold against a six-coin memecoin basket, and only lets the apes play when gold's two-month trend says risk is on.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#call">See the current call <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#research">Read the research <span aria-hidden="true">↗</span></a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Backtest</dt><dd id="hero-period">—</dd></div>
+          <div><dt>Sharpe ratio</dt><dd id="hero-sharpe">—</dd></div>
+          <div><dt>Max drawdown</dt><dd id="hero-dd">—</dd></div>
+          <div><dt>Trading costs</dt><dd>Included</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art">
+        <figure class="art-card">
+          <img src="assets/midas-ape.jpg" width="1000" height="723" alt="A gilded ape bust in a crown holds a gold bar in front of a rising lime-green chart line.">
+          <figcaption class="art-top"><span>XAUAPE / DAILY</span><span>THE MIDAS FILTER</span></figcaption>
+          <div class="art-stamp">
+            <span>House rule</span>
+            <strong>No gold confirmation.<br>No ape risk.</strong>
+          </div>
+        </figure>
+        <div class="art-caption"><span>Research demo</span><span>Not financial advice</span></div>
+      </div>
+    </section>
+
+    <section class="tape" aria-label="Latest market tape">
+      <div class="wrap tape-grid" id="tape-grid"></div>
+    </section>
+
+    <section class="section wrap" id="call" aria-labelledby="call-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">01 · The call</p>
+          <h2 id="call-title">What the machine says <em>right now.</em></h2>
+        </div>
+        <p class="section-note">Signals use the latest completed close. The target allocation applies from the next session.</p>
+      </div>
+      <div class="call-grid">
+        <article class="panel call-main" id="call-main">
+          <div class="call-top">
+            <div class="call-tags">
+              <span class="badge" id="call-date">AS OF —</span>
+              <span class="badge badge-ghost" id="call-condition">—</span>
+            </div>
+            <span class="signal-light" id="call-light" aria-hidden="true"></span>
+          </div>
+          <p class="call-kicker">Current regime</p>
+          <h3 class="call-name" id="call-name">—</h3>
+          <p class="call-headline" id="call-headline">—</p>
+          <p class="call-dispatch" id="call-dispatch">—</p>
+          <div class="alloc">
+            <div class="alloc-head"><span>Target allocation</span><span id="alloc-summary">—</span></div>
+            <div class="alloc-bar" id="alloc-bar" role="img" aria-label="Target allocation"></div>
+            <div class="alloc-legend">
+              <div><i class="sw gold"></i><span>Gold</span><strong id="alloc-gold">0%</strong></div>
+              <div><i class="sw lime"></i><span>Apes</span><strong id="alloc-ape">0%</strong></div>
+              <div><i class="sw cash"></i><span>Cash</span><strong id="alloc-cash">100%</strong></div>
+            </div>
+          </div>
+          <div class="signal-grid" id="signal-grid"></div>
+        </article>
+        <aside class="panel meter-panel" aria-labelledby="meter-heading">
+          <div class="panel-head">
+            <p class="kicker" id="meter-heading">Midas Meter</p>
+            <span class="badge badge-ghost" id="meter-gate">GATE —</span>
+          </div>
+          <div class="meter-wrap">
+            <svg class="meter-svg" viewBox="0 0 220 128" role="img" aria-label="Midas Meter gauge, zero to one hundred">
+              <path d="M 20 110 A 90 90 0 0 1 200 110" pathLength="100" class="meter-track"/>
+              <path d="M 20 110 A 90 90 0 0 1 200 110" pathLength="100" class="meter-fill" id="meter-arc"/>
+              <text x="20" y="126" text-anchor="middle" class="meter-scale">0</text>
+              <text x="110" y="16" text-anchor="middle" class="meter-scale">50</text>
+              <text x="200" y="126" text-anchor="middle" class="meter-scale">100</text>
+            </svg>
+            <div class="meter-center"><strong id="meter-score">—</strong><span>/100</span></div>
+          </div>
+          <p class="meter-label" id="meter-label">—</p>
+          <p class="meter-copy" id="meter-copy">—</p>
+          <div class="components" id="meter-components"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section wrap" id="evidence" aria-labelledby="evidence-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">02 · Evidence</p>
+          <h2 id="evidence-title">A backtest with its <em>receipts.</em></h2>
+        </div>
+        <p class="section-note" id="evidence-note">—</p>
+      </div>
+
+      <article class="panel chart-panel">
+        <div class="chart-head">
+          <div>
+            <h3>Growth of $1</h3>
+            <p class="chart-sub" id="growth-sub">—</p>
+          </div>
+          <div class="chart-controls">
+            <div class="legend" id="growth-legend" role="group" aria-label="Show or hide chart series"></div>
+            <div class="seg" role="group" aria-label="Y axis scale">
+              <button type="button" data-scale="log" class="is-active">Log</button>
+              <button type="button" data-scale="linear">Linear</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box is-tall" id="growth-chart"><div class="chart-tooltip" id="growth-tooltip"></div></div>
+      </article>
+
+      <div class="two-col">
+        <article class="panel chart-panel">
+          <div class="chart-head">
+            <div>
+              <h3>Underwater</h3>
+              <p class="chart-sub">Drawdown from each curve's high-water mark</p>
+            </div>
+            <div class="chip-legend"><span><i class="sw lime"></i>Midas Ape</span><span><i class="sw gold"></i>XAUUSD</span></div>
+          </div>
+          <div class="chart-box" id="dd-chart"><div class="chart-tooltip" id="dd-tooltip"></div></div>
+        </article>
+        <article class="panel chart-panel">
+          <div class="chart-head">
+            <div>
+              <h3>Where the money sat</h3>
+              <p class="chart-sub">Target weights at each close, after drift</p>
+            </div>
+            <div class="chip-legend"><span><i class="sw gold"></i>Gold</span><span><i class="sw lime"></i>Apes</span><span><i class="sw cash"></i>Cash</span></div>
+          </div>
+          <div class="chart-box" id="alloc-chart"><div class="chart-tooltip" id="alloc-tooltip"></div></div>
+        </article>
+      </div>
+
+      <div class="two-col two-col-wide">
+        <article class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Scorecard</h3>
+              <p class="chart-sub">Same window, same costs, no leverage</p>
+            </div>
+            <span class="badge badge-gold">Net of costs</span>
+          </div>
+          <div class="table-scroll">
+            <table class="score-table" id="score-table">
+              <thead>
+                <tr><th>Portfolio</th><th class="num">Total</th><th class="num">CAGR</th><th class="num">Vol</th><th class="num">Sharpe</th><th class="num">Max DD</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="score-notes" id="score-notes"></div>
+        </article>
+        <article class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Recent target changes</h3>
+              <p class="chart-sub">Last eight rebalances that changed a holding</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="mini-table" id="recent-table">
+              <thead>
+                <tr><th>Signal</th><th>Regime</th><th class="num">Gold</th><th class="num">Apes</th><th class="num">Cost</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="score-notes" id="recent-notes"></div>
+        </article>
+      </div>
+
+      <article class="panel heat-panel">
+        <div class="chart-head">
+          <div>
+            <h3>Month by month</h3>
+            <p class="chart-sub">Compounded monthly returns in percent. First and last months are partial.</p>
+          </div>
+        </div>
+        <div class="heat-grids" id="heat-grids"></div>
+      </article>
+    </section>
+
+    <section class="section wrap" id="playbook" aria-labelledby="playbook-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">03 · Playbook</p>
+          <h2 id="playbook-title">Four regimes. <em>One gatekeeper.</em></h2>
+        </div>
+        <p class="section-note">Gold's 42-session trend is the gate. Memecoins only get capital when gold is rising too.</p>
+      </div>
+      <div class="regime-grid" id="regime-grid"></div>
+      <div class="rule-strip">
+        <div><span class="rule-num">01</span><p><strong>Trend:</strong> 42-session return on XAUUSD and the equal-weight ape basket. Positive means up.</p></div>
+        <div><span class="rule-num">02</span><p><strong>Size:</strong> the risk sleeve is scaled toward a 20% annualized volatility target. Total exposure is capped at 100%.</p></div>
+        <div><span class="rule-num">03</span><p><strong>Froth Tax:</strong> a 7-day ape return more than 2σ above its 63-observation norm halves the ape sleeve.</p></div>
+        <div><span class="rule-num">04</span><p><strong>Cadence:</strong> weekly rebalance. Gold costs 10 bps; every memecoin trade costs 40 bps.</p></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="lab" aria-labelledby="lab-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">04 · Lab notes</p>
+          <h2 id="lab-title">Try to <em>break it.</em></h2>
+        </div>
+        <p class="section-note">No parameter is sacred. These tables change one thing at a time and show what happened.</p>
+      </div>
+      <div class="two-col">
+        <article class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Lookback sensitivity</h3>
+              <p class="chart-sub" id="sens-sub">—</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="lab-table" id="sens-table">
+              <thead><tr><th>Trend</th><th class="num">CAGR</th><th class="num">Max DD</th><th class="num">Sharpe</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="score-notes" id="sens-note"></div>
+        </article>
+        <article class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Ablations</h3>
+              <p class="chart-sub" id="abl-sub">—</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="lab-table" id="abl-table">
+              <thead><tr><th>Change</th><th class="num">CAGR</th><th class="num">Max DD</th><th class="num">Sharpe</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="score-notes" id="abl-note"></div>
+        </article>
+      </div>
+      <div class="lab-callout" id="lab-callout"></div>
+    </section>
+
+    <section class="section wrap" id="research" aria-labelledby="research-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">05 · Research desk</p>
+          <h2 id="research-title">Six papers. <em>One strange idea.</em></h2>
+        </div>
+        <p class="section-note">Each module borrows a mechanism from published research. None of these papers tests this exact strategy.</p>
+      </div>
+      <div class="paper-grid" id="paper-grid"></div>
+      <div class="caveat-strip">
+        <div><span class="caveat-num">01</span><h3>Short sample</h3><p>Only <span id="caveat-years">2.5</span> years, one memecoin bear market and one gold run. The 90% block-bootstrap Sharpe range is <strong id="caveat-ci">wide</strong>.</p></div>
+        <div><span class="caveat-num">02</span><h3>Survivors only</h3><p>The basket holds six memecoins still listed on Binance in this snapshot. Dead tokens are not in the data.</p></div>
+        <div><span class="caveat-num">03</span><h3>Data seams</h3><p>XAUUSD comes from xaus.com, an indicative archive that uses COMEX futures before late November 2026. Memecoins are Binance USDT pairs.</p></div>
+        <div><span class="caveat-num">04</span><h3>Model limits</h3><p>Fixed costs only. No taxes, funding, stablecoin depegs, exchange outages or market impact beyond 40 bps per memecoin trade.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="19" fill="#e8b44c"/>
+          <circle cx="11" cy="15" r="4.2" fill="#080d12"/>
+          <circle cx="29" cy="15" r="4.2" fill="#080d12"/>
+          <path d="M9.5 23c2-5.5 19-5.5 21 0 1.2 6.2-4.2 10.2-10.5 10.2S8.3 29.2 9.5 23z" fill="#080d12"/>
+        </svg>
+        <div><strong>MIDAS APE</strong><p>Gold is the vault. Memes are the casino.</p></div>
+      </div>
+      <div class="footer-links">
+        <a id="footer-github" href="https://github.com/asmirrr/midas-ape" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+    <div class="wrap footer-small">
+      <p id="footer-disclaimer">Research demo only. Not investment advice. Past performance is not a forecast.</p>
+      <p>Built with Python's standard library · Data: xaus.com &amp; Binance · MIT License · <span id="footer-date">—</span></p>
+    </div>
+  </footer>
+
+  <noscript><div class="noscript">Midas Ape needs JavaScript for its charts. The same numbers are in <a href="report.json">report.json</a>.</div></noscript>
+
+  <script>
+const REPORT = /*__REPORT_DATA__*/;
+/*__APP_JS__*/
+  </script>
+</body>
+</html>
