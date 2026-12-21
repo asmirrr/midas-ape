@@ -31,21 +31,21 @@ jobs:
       - name: Fetch market data
         run: python3 scripts/fetch_data.py
 
-      - name: Rebuild dashboard and README
+      - name: Rebuild dashboard, README and source notes
         run: python3 -m midas_ape report
 
-      - name: Commit updated data, docs and README
+      - name: Commit updated data, docs, README and source notes
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market_data.csv docs README.md
+          git add data/market_data.csv data/fetch_meta.json data/SOURCES.md docs README.md
           if git diff --cached --quiet; then
-            echo "No changes to data/market_data.csv, docs/ or README.md." >> "$GITHUB_STEP_SUMMARY"
+            echo "No changes to data/market_data.csv, data/fetch_meta.json, data/SOURCES.md, docs/ or README.md." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           through="$(tail -n 1 data/market_data.csv | cut -d, -f1)"
-          git commit -m "Refresh market snapshot, dashboard and README (data through ${through})"
+          git commit -m "Refresh market snapshot, dashboard and source notes (data through ${through})"
           git push
           {
             echo "### Snapshot refreshed"

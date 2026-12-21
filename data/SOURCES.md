@@ -4,6 +4,7 @@ The repository ships a frozen snapshot in [`market_data.csv`](market_data.csv) s
 
 ## Snapshot
 
+<!-- snapshot:start -->
 | | |
 |---|---|
 | File | `data/market_data.csv` |
@@ -14,6 +15,9 @@ The repository ships a frozen snapshot in [`market_data.csv`](market_data.csv) s
 | Columns | `date, xauusd, doge, shib, pepe, bonk, floki, wif` |
 | Dates | XAUUSD trading days (inner join with all six memecoin series) |
 | Backtest window | first return 2024-06-14, last 2026-12-18 (634 sessions) |
+<!-- snapshot:end -->
+
+This table is regenerated whenever `python3 -m midas_ape report` runs. The fetch date is the UTC date written to `data/fetch_meta.json` by the fetcher.
 
 The first 70 closes are used to warm up the 42-session trend, 21-session volatility and 63-observation froth window, so the first signal is dated 2024-06-13 and the first return is 2024-06-14.
 
@@ -55,7 +59,7 @@ The GitHub Action in [`.github/workflows/refresh.yml`](../.github/workflows/refr
 
 - **Schedule:** Tuesday to Saturday at 06:17 UTC, after the daily UTC close.
 - **Manual run:** Actions tab → **Refresh snapshot** → **Run workflow**.
-- **Steps:** run `python3 scripts/fetch_data.py`, run `python3 -m midas_ape report` (this rebuilds `docs/` and refreshes the "Right now" and scorecard blocks in `README.md`), then commit `data/market_data.csv`, `docs/` and `README.md` to `main` if anything changed.
+- **Steps:** run `python3 scripts/fetch_data.py` (this also records the UTC fetch date in `data/fetch_meta.json`), run `python3 -m midas_ape report` (this rebuilds `docs/`, refreshes the "Right now" and scorecard blocks in `README.md`, and regenerates the snapshot table above in `data/SOURCES.md`), then commit `data/market_data.csv`, `data/fetch_meta.json`, `data/SOURCES.md`, `docs/` and `README.md` to `main` if anything changed.
 - **Failure:** the job fails and writes a failure summary. Nothing is committed, so the live site keeps the last good snapshot.
 
 ## Known limitations
