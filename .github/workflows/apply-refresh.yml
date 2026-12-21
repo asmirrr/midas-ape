@@ -18,7 +18,10 @@ jobs:
       - name: Apply files from bundle
         run: |
           set -euo pipefail
-          curl -fsSL "https://tmpfiles.org/dl/wVAehz1jfHrz/midas_refresh_files.tar.gz" -o /tmp/patch.tgz
+          page="https://tmpfiles.org/wVAehz1jfHrz/midas_refresh_files.tar.gz"
+          link="$(curl -fsSL "$page" | grep -oE 'https://tmpfiles.org/dl/[^\"]+' | head -1)"
+          test -n "$link"
+          curl -fsSL "$link" -o /tmp/patch.tgz
           echo "539a5c8cc807982320388ec1ea159f8f7480015b43afe3b2d992962bb940a2d7  /tmp/patch.tgz" | sha256sum -c -
           tar -xzf /tmp/patch.tgz -C .
           git config user.name "github-actions[bot]"
