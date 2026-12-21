@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB_DIR = ROOT / "web"
 SITE_DIR = ROOT / "docs"
 README_PATH = ROOT / "README.md"
+SOURCES_PATH = ROOT / "data" / "SOURCES.md"
+FETCH_META_PATH = ROOT / "data" / "fetch_meta.json"
 GITHUB_URL = "https://github.com/asmirrr/midas-ape"
 
 
@@ -300,8 +302,9 @@ def _readme_right_now(report_data: dict) -> str:
     froth_z = f"{current['froth_z']:+.2f}".replace("-", "\u2212")
     lines = [
         f"Signals use the bundled snapshot, which ends **{meta['data_end']}**. This is not a live trading feed. "
-        "A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section and "
-        "the scorecard below every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start "
+        "A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section, the "
+        "scorecard below and the snapshot table in `data/SOURCES.md` every Tuesday to Saturday at 06:17 UTC, after "
+        "the daily UTC close. You can also start "
         "it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch "
         "fails, the job fails and nothing is committed, so the site keeps the last good snapshot.",
         "",
@@ -399,17 +402,69 @@ def _readme_scorecard(report_data: dict) -> str:
     return "\n".join(lines)
 
 
+def _replace_marked_block(text: str, name: str, body: str, filename: str) -> str:
+    start_marker = f"<!-- {name}:start -->"
+    end_marker = f"<!-- {name}:end -->"
+    if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+        raise ValueError(f"{filename} must contain one {start_marker} and one {end_marker}")
+    head, rest = text.split(start_marker, 1)
+    _, tail = rest.split(end_marker, 1)
+    return f"{head}{start_marker}\n{body}\n{end_marker}{tail}"
+
+
+def _fetched_label(report_data: dict, fetch_meta_path: Path | None = None) -> str:
+    path = Path(fetch_meta_path) if fetch_meta_path else FETCH_META_PATH
+    fetched = None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(payload, dict) and isinstance(payload.get("fetched_date"), str):
+            fetched = payload["fetched_date"]
+    except (OSError, ValueError):
+        fetched = None
+    if not fetched:
+        fetched = report_data["meta"]["generated_at"][:10]
+    return f"{fetched} UTC"
+
+
+def _sources_snapshot(report_data: dict, fetch_meta_path: Path | None = None) -> str:
+    meta = report_data["meta"]
+    params = report_data["params"]
+    columns = ", ".join(["date", "xauusd", *params["coins"]])
+    lines = [
+        "| | |",
+        "|---|---|",
+        "| File | `data/market_data.csv` |",
+        f"| Rows | {meta['data_points']} (excluding the header) |",
+        f"| First date | {meta['data_start']} |",
+        f"| Last date | {meta['data_end']} |",
+        f"| Fetched | {_fetched_label(report_data, fetch_meta_path)} |",
+        f"| Columns | `{columns}` |",
+        "| Dates | XAUUSD trading days (inner join with all six memecoin series) |",
+        f"| Backtest window | first return {meta['backtest_start']}, last {meta['backtest_end']} "
+        f"({meta['days']} sessions) |",
+    ]
+    return "\n".join(lines)
+
+
 def render_readme(report_data: dict, readme_path: Path | None = None) -> str:
     """Regenerate the 'Right now' and 'Scorecard' blocks in README.md."""
     path = Path(readme_path) if readme_path else README_PATH
     text = path.read_text(encoding="utf-8")
     for name, builder in (("right-now", _readme_right_now), ("scorecard", _readme_scorecard)):
-        start_marker = f"<!-- {name}:start -->"
-        end_marker = f"<!-- {name}:end -->"
-        if text.count(start_marker) != 1 or text.count(end_marker) != 1:
-            raise ValueError(f"README.md must contain one {start_marker} and one {end_marker}")
-        head, rest = text.split(start_marker, 1)
-        _, tail = rest.split(end_marker, 1)
-        text = f"{head}{start_marker}\n{builder(report_data)}\n{end_marker}{tail}"
+        text = _replace_marked_block(text, name, builder(report_data), "README.md")
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+def render_sources(
+    report_data: dict,
+    sources_path: Path | None = None,
+    fetch_meta_path: Path | None = None,
+) -> str:
+    """Regenerate the snapshot table in data/SOURCES.md."""
+    path = Path(sources_path) if sources_path else SOURCES_PATH
+    text = path.read_text(encoding="utf-8")
+    body = _sources_snapshot(report_data, fetch_meta_path)
+    text = _replace_marked_block(text, "snapshot", body, "data/SOURCES.md")
     path.write_text(text, encoding="utf-8")
     return str(path)
