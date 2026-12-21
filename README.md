@@ -36,7 +36,8 @@ Costs are charged on every trade: **10 bps** on gold and **40 bps** on each meme
 
 ## Right now
 
-Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot and rebuilds this dashboard every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
+<!-- right-now:start -->
+Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section and the scorecard below every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
 
 | | |
 |---|---|
@@ -47,6 +48,7 @@ Signals use the bundled snapshot, which ends **2026-12-18**. This is not a live 
 | **Ape basket 42-session trend** | −35.6% |
 | **Breadth** | 0 of 6 coins above their 42-session trend |
 | **Froth gauge** | z = +0.58, off |
+<!-- right-now:end -->
 
 The **Midas Meter** is a 0–100 permission gauge for ape risk: trend (35 points), breadth (25), calm (20) and sobriety (20 for not being frothy). When gold's gate is shut, the score is capped at 35. It is a dashboard toy, not a second trading signal.
 
@@ -54,6 +56,7 @@ The **Midas Meter** is a 0–100 permission gauge for ape risk: trend (35 points
 
 ## Scorecard
 
+<!-- scorecard:start -->
 Default run: **2024-06-14 → 2026-12-18**, 634 return sessions, net of costs, long only, no leverage.
 
 | Portfolio | Total | CAGR | Volatility | Sharpe | Max drawdown | Calmar |
@@ -70,12 +73,13 @@ Closing sessions spent in each regime: Midas Party 157 · Gold Vault 272 · Ape 
 
 ### What the receipts say
 
-- **The gold gate matters.** Letting apes in during Ape Mirage (when gold is falling but apes are rising) drops the Sharpe from **1.38 to 0.95** and cuts total return from 78.0% to 50.8%. That ablation is the paper's central bet in miniature.
-- **The ape sleeve helps, modestly.** Removing it completely gives the gold timer: Sharpe 1.25, CAGR 21.0%. The small ape seat adds return and a little risk; it is not the whole edge.
-- **The Froth Tax barely matters here.** Turning it off gives Sharpe 1.36 vs 1.38. It is kept because the rule is principled, not because the sample proves it.
-- **Volatility targeting trades return for sleep.** Turning it off raises CAGR to 28.1% but lifts volatility to 21.7% and deepens the max drawdown to −20.6%.
-- **The lookback is not a magic number.** On a common window (2024-09-04 → 2026-12-18), Sharpe for 21 / 42 / 63 / 84 / 126 sessions is **1.33 / 1.33 / 1.01 / 1.27 / 0.83**. Gold buy-and-hold on that window has Sharpe 0.78.
-- **Uncertainty is wide.** A stationary block bootstrap (1,000 resamples, block length 10, seed 11) gives a 90% Sharpe interval of **0.51 to 2.33** and a CAGR interval of **7.4% to 47.5%**. A 2.5-year sample cannot settle an argument.
+- **Gold gate.** Letting apes in during Ape Mirage (when gold is falling but apes are rising) gives Sharpe **0.95** vs **1.38** and total return **+50.8%** vs **+78.0%** for the default rule.
+- **Ape sleeve.** Removing it completely (gold timer only) gives Sharpe **1.25** and CAGR **21.0%**, vs **1.38** and **25.8%** for the default rule.
+- **Froth Tax.** Turning it off gives Sharpe **1.36** vs **1.38** and total return **+76.7%** vs **+78.0%** for the default rule.
+- **Volatility targeting.** With it off, CAGR is **28.1%** (vs **25.8%**), volatility **21.7%** (vs **17.8%**) and max drawdown **−20.6%** (vs **−18.1%**).
+- **Lookback.** On a common window (2024-09-04 → 2026-12-18), Sharpe for 21 / 42 / 63 / 84 / 126 sessions is **1.33 / 1.33 / 1.01 / 1.27 / 0.83**. Gold buy-and-hold on that window has Sharpe 0.78.
+- **Uncertainty.** A stationary block bootstrap (1,000 resamples, block length 10, seed 11) gives a 90% Sharpe interval of **0.51 to 2.33** and a CAGR interval of **7.4% to 47.5%**. A 2.5-year sample cannot settle an argument.
+<!-- scorecard:end -->
 
 ## Research map
 
@@ -131,14 +135,15 @@ data/                 # bundled snapshot + source notes
 research/papers.md    # annotated bibliography
 tests/                # 10 unit tests, including a no-lookahead shock test
 docs/                 # generated dashboard (also the GitHub Pages site)
+README.md             # overview; "Right now" and scorecard are refreshed with the data
 ```
 
 ## Limits and honest caveats
 
 This is a **research demo, not investment advice**. Past performance is not a forecast. The backtest has real weaknesses:
 
-- **Short sample.** 634 sessions, one gold bull run and one sharp gold/ape drawdown. The bootstrap says the Sharpe estimate is very noisy.
-- **Survivorship-only basket.** The six coins are liquid Binance pairs chosen with hindsight. Dead or delisted memecoins are not in the data, so the −84.1% basket result is probably kind to memecoins, not harsh.
+- **Short sample.** One gold bull run and one sharp gold/ape drawdown. The bootstrap says the Sharpe estimate is very noisy.
+- **Survivorship-only basket.** The six coins are liquid Binance pairs chosen with hindsight. Dead or delisted memecoins are not in the data, so the basket result is probably kind to memecoins, not harsh.
 - **XAUUSD data seam.** Per xaus.com's documentation, daily history before 2026-11-23 comes from COMEX gold futures and from 2026-11-23 from its own 5-minute quotes. It is indicative mid-market data, not your broker's XAUUSD feed. See [data/SOURCES.md](data/SOURCES.md).
 - **Alignment.** Dates are XAUUSD trading days. Memecoin closes are daily UTC candles, so a return between two gold sessions includes any weekend move.
 - **Friction is simplified.** Fixed 10/40 bps costs, no funding, borrow, slippage beyond those costs, taxes or stablecoin depegs. Weekly close-to-close execution is assumed.
