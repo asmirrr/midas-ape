@@ -10,7 +10,7 @@ from pathlib import Path
 from .config import Params
 from .data import load_market_data
 from .engine import REGIMES, run_backtest
-from .report import SITE_DIR, build_report, render_report
+from .report import SITE_DIR, build_report, render_readme, render_report
 
 
 def _pct(value: float, digits: int = 1) -> str:
@@ -52,9 +52,11 @@ def _report(data_path: str | None, lookback: int, no_froth: bool, open_gate: boo
     data = load_market_data(data_path)
     report = build_report(data, params)
     paths = render_report(report)
+    readme = render_readme(report)
     perf = next(m for m in report["metrics"] if m["id"] == "midas_ape")
-    print(f"Wrote {Path(paths['html']).relative_to(Path.cwd()) if Path(paths['html']).is_relative_to(Path.cwd()) else paths['html']}")
-    print(f"Wrote {Path(paths['json']).relative_to(Path.cwd()) if Path(paths['json']).is_relative_to(Path.cwd()) else paths['json']}")
+    for written in (paths["html"], paths["json"], readme):
+        p = Path(written)
+        print(f"Wrote {p.relative_to(Path.cwd()) if p.is_relative_to(Path.cwd()) else written}")
     print(
         f"Midas Ape: total {perf['total_return'] * 100:.1f}%, CAGR {perf['cagr'] * 100:.1f}%, "
         f"Sharpe {perf['sharpe']:.2f}, max drawdown {perf['max_drawdown'] * 100:.1f}%"
@@ -102,7 +104,7 @@ def main(argv: list[str] | None = None) -> None:
     bt = sub.add_parser("backtest", help="Print the backtest scorecard and current call")
     add_common(bt)
 
-    rep = sub.add_parser("report", help="Build docs/index.html and docs/report.json")
+    rep = sub.add_parser("report", help="Build docs/index.html, docs/report.json and the README numbers")
     add_common(rep)
 
     srv = sub.add_parser("serve", help="Serve the built dashboard from docs/")

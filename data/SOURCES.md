@@ -55,7 +55,7 @@ The GitHub Action in [`.github/workflows/refresh.yml`](../.github/workflows/refr
 
 - **Schedule:** Tuesday to Saturday at 06:17 UTC, after the daily UTC close.
 - **Manual run:** Actions tab → **Refresh snapshot** → **Run workflow**.
-- **Steps:** run `python3 scripts/fetch_data.py`, run `python3 -m midas_ape report`, then commit `data/market_data.csv` and `docs/` to `main` if anything changed.
+- **Steps:** run `python3 scripts/fetch_data.py`, run `python3 -m midas_ape report` (this rebuilds `docs/` and refreshes the "Right now" and scorecard blocks in `README.md`), then commit `data/market_data.csv`, `docs/` and `README.md` to `main` if anything changed.
 - **Failure:** the job fails and writes a failure summary. Nothing is committed, so the live site keeps the last good snapshot.
 
 ## Known limitations
