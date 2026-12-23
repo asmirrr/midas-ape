@@ -8,13 +8,13 @@ The repository ships a frozen snapshot in [`market_data.csv`](market_data.csv) s
 | | |
 |---|---|
 | File | `data/market_data.csv` |
-| Rows | 706 (excluding the header) |
+| Rows | 707 (excluding the header) |
 | First date | 2024-03-05 |
-| Last date | 2026-12-21 |
-| Fetched | 2026-12-22 UTC |
+| Last date | 2026-12-22 |
+| Fetched | 2026-12-23 UTC |
 | Columns | `date, xauusd, doge, shib, pepe, bonk, floki, wif` |
 | Dates | XAUUSD trading days (inner join with all 6 memecoin series) |
-| Backtest window | first return 2024-06-14, last 2026-12-21 (635 sessions) |
+| Backtest window | first return 2024-06-14, last 2026-12-22 (636 sessions) |
 <!-- snapshot:end -->
 
 The data-driven blocks in this file are regenerated whenever `python3 -m midas_ape report` runs. The fetch date is the UTC date written to `data/fetch_meta.json` by the fetcher.
@@ -46,7 +46,7 @@ The first 70 closes are used to warm up the 42-session trend, 21-session volatil
 ## Alignment
 
 <!-- alignment:start -->
-The snapshot is an **inner join**: a date survives only if XAUUSD and all 6 memecoins have a completed daily close on it. That leaves 706 common dates.
+The snapshot is an **inner join**: a date survives only if XAUUSD and all 6 memecoins have a completed daily close on it. That leaves 707 common dates.
 <!-- alignment:end -->
 
 Because XAUUSD trades Monday–Friday while crypto trades every day, a memecoin return between two XAUUSD dates includes any weekend move. The backtest is therefore a gold-session-first view of a 24/7 asset class. In live trading you would have to decide what to do with weekend memecoin exposure and mark-to-market moves.
@@ -73,11 +73,11 @@ The GitHub Action in [`.github/workflows/refresh.yml`](../.github/workflows/refr
 ## Known limitations
 
 <!-- limits:start -->
-- **Survivorship in the basket.** The 6 coins are liquid Binance pairs chosen with hindsight. Memecoins that collapsed, delisted or never reached Binance are absent. The −84.5% basket return is therefore likely optimistic for memecoins, not pessimistic.
+- **Survivorship in the basket.** The 6 coins are liquid Binance pairs chosen with hindsight. Memecoins that collapsed, delisted or never reached Binance are absent. The −84.0% basket return is therefore likely optimistic for memecoins, not pessimistic.
 - **XAUUSD proxy risk.** xaus.com's indicative mid-market series is not the same as a broker's XAUUSD CFD or spot feed. Spreads, rollover, contract specifications and session boundaries differ. The COMEX-to-first-party seam on 2026-11-23 is a real discontinuity in the source, not a market event.
 - **Stablecoin and exchange risk.** Memecoin prices are quoted in USDT on Binance. A USDT depeg, exchange outage, delisting or withdrawal freeze is not modelled.
 - **Cost model.** The engine charges fixed costs of 10 bps on gold and 40 bps on each memecoin whenever a weekly rebalance trades. It does not model funding, borrow, spread widening, market impact, taxes, or slippage beyond those fixed rates.
 - **Execution timing.** Signals use a completed close and the target applies from the next session. Weekly rebalances happen at the last common trading day of an ISO week.
-- **Short history.** 706 rows cover one gold bull run and its recent reversal. Statistical uncertainty is large; see the block-bootstrap interval in the dashboard.
+- **Short history.** 707 rows cover one gold bull run and its recent reversal. Statistical uncertainty is large; see the block-bootstrap interval in the dashboard.
 - **No adjustment for papers.** The research notes describe findings; they are not re-estimated here. Check the original papers and each provider's terms before relying on or redistributing the data.
 <!-- limits:end -->
