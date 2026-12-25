@@ -41,17 +41,17 @@ Three refinements make it more than a crossover:
 ## Right now
 
 <!-- right-now:start -->
-Signals use the bundled snapshot, which ends **2026-12-23**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section, the scorecard below and the snapshot table in `data/SOURCES.md` every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
+Signals use the bundled snapshot, which ends **2026-12-24**. This is not a live trading feed. A scheduled GitHub Action refreshes the snapshot, rebuilds the dashboard and regenerates this section, the scorecard below and the snapshot table in `data/SOURCES.md` every Tuesday to Saturday at 06:17 UTC, after the daily UTC close. You can also start it by hand: open the **Actions** tab, pick **Refresh snapshot**, and press **Run workflow**. If the fetch fails, the job fails and nothing is committed, so the site keeps the last good snapshot.
 
 | | |
 |---|---|
 | **Regime** | **Bear Cave** — "Nothing is invited." |
-| **Midas Meter** | **27 / 100 — Vault mode** (gold gate: **shut**) |
+| **Midas Meter** | **7 / 100 — Vault mode** (gold gate: **shut**) |
 | **Next target** | 0% gold · 0% apes · 100% cash |
-| **Gold 42-session trend** | −10.2% |
-| **Ape basket 42-session trend** | −31.2% |
+| **Gold 42-session trend** | −10.7% |
+| **Ape basket 42-session trend** | −31.3% |
 | **Breadth** | 0 of 6 coins above their 42-session trend |
-| **Froth gauge** | z = +1.56, off |
+| **Froth gauge** | z = +2.31, on |
 <!-- right-now:end -->
 
 <!-- meter:start -->
@@ -63,28 +63,28 @@ The **Midas Meter** is a 0–100 permission gauge for ape risk: trend (35 points
 ## Scorecard
 
 <!-- scorecard:start -->
-Default run: **2024-06-14 → 2026-12-23**, 637 return sessions, net of costs, long only, no leverage.
+Default run: **2024-06-14 → 2026-12-24**, 638 return sessions, net of costs, long only, no leverage.
 
 | Portfolio | Total | CAGR | Volatility | Sharpe | Max drawdown | Calmar |
 |---|---:|---:|---:|---:|---:|---:|
-| **Midas Ape** | **+78.0%** | **25.6%** | **17.8%** | **1.37** | **−18.1%** | **1.42** |
-| XAUUSD buy & hold | +56.2% | 19.3% | 23.7% | 0.86 | −33.9% | 0.57 |
-| Static 80/20 (gold / apes) | +20.5% | 7.7% | 27.4% | 0.41 | −37.9% | 0.20 |
-| Equal-weight memecoin basket | −84.2% | −51.8% | 94.2% | −0.31 | −92.2% | −0.56 |
+| **Midas Ape** | **+78.0%** | **25.6%** | **17.8%** | **1.37** | **−18.1%** | **1.41** |
+| XAUUSD buy & hold | +56.7% | 19.4% | 23.7% | 0.87 | −33.9% | 0.57 |
+| Static 80/20 (gold / apes) | +21.2% | 7.9% | 27.4% | 0.41 | −37.9% | 0.21 |
+| Equal-weight memecoin basket | −84.0% | −51.5% | 94.1% | −0.31 | −92.2% | −0.56 |
 | Gold timer only (no ape sleeve) | +61.7% | 20.9% | 16.3% | 1.25 | −19.5% | 1.07 |
 
-Over the run, average weights were **53.9% gold, 4.3% apes and 41.7% cash**. The strategy rebalanced 133 times, turned over about **9.5× per year**, and paid **3.59% of starting capital** in costs (1.42% per year). The Froth Tax was active on 36 of 637 sessions.
+Over the run, average weights were **53.9% gold, 4.3% apes and 41.8% cash**. The strategy rebalanced 133 times, turned over about **9.4× per year**, and paid **3.59% of starting capital** in costs (1.42% per year). The Froth Tax was active on 37 of 638 sessions.
 
-Closing sessions spent in each regime: Midas Party 157 · Gold Vault 272 · Ape Mirage 90 · Bear Cave 119 (of 638 chart points).
+Closing sessions spent in each regime: Midas Party 157 · Gold Vault 272 · Ape Mirage 90 · Bear Cave 120 (of 639 chart points).
 
 ### What the receipts say
 
 - **Gold gate.** Letting apes in during Ape Mirage (when gold is falling but apes are rising) gives Sharpe **0.95** vs **1.37** and total return **+50.8%** vs **+78.0%** for the default rule.
 - **Ape sleeve.** Removing it completely (gold timer only) gives Sharpe **1.25** and CAGR **20.9%**, vs **1.37** and **25.6%** for the default rule.
 - **Froth Tax.** Turning it off gives Sharpe **1.36** vs **1.37** and total return **+76.7%** vs **+78.0%** for the default rule.
-- **Volatility targeting.** With it off, CAGR is **28.0%** (vs **25.6%**), volatility **21.7%** (vs **17.8%**) and max drawdown **−20.6%** (vs **−18.1%**).
-- **Lookback.** On a common window (2024-09-04 → 2026-12-23), Sharpe for 21 / 42 / 63 / 84 / 126 sessions is **1.32 / 1.33 / 1.01 / 1.26 / 0.82**. Gold buy-and-hold on that window has Sharpe 0.77.
-- **Uncertainty.** A stationary block bootstrap (1,000 resamples, block length 10, seed 11) gives a 90% Sharpe interval of **0.43 to 2.32** and a CAGR interval of **6.5% to 48.6%**. A 2.5-year sample cannot settle an argument.
+- **Volatility targeting.** With it off, CAGR is **27.9%** (vs **25.6%**), volatility **21.7%** (vs **17.8%**) and max drawdown **−20.6%** (vs **−18.1%**).
+- **Lookback.** On a common window (2024-09-04 → 2026-12-24), Sharpe for 21 / 42 / 63 / 84 / 126 sessions is **1.32 / 1.33 / 1.00 / 1.26 / 0.82**. Gold buy-and-hold on that window has Sharpe 0.77.
+- **Uncertainty.** A stationary block bootstrap (1,000 resamples, block length 10, seed 11) gives a 90% Sharpe interval of **0.47 to 2.30** and a CAGR interval of **6.9% to 46.4%**. A 2.5-year sample cannot settle an argument.
 <!-- scorecard:end -->
 
 ## Research map
