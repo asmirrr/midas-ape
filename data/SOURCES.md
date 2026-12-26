@@ -11,7 +11,7 @@ The repository ships a frozen snapshot in [`market_data.csv`](market_data.csv) s
 | Rows | 709 (excluding the header) |
 | First date | 2024-03-05 |
 | Last date | 2026-12-24 |
-| Fetched | 2026-12-25 UTC |
+| Fetched | 2026-12-26 UTC |
 | Columns | `date, xauusd, doge, shib, pepe, bonk, floki, wif` |
 | Dates | XAUUSD trading days (inner join with all 6 memecoin series) |
 | Backtest window | first return 2024-06-14, last 2026-12-24 (638 sessions) |
