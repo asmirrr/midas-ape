@@ -3,30 +3,30 @@
     "title": "Midas Ape",
     "tagline": "Gold is the vault. Memes are the casino. Gold decides who gets in.",
     "version": "1.0.0",
-    "generated_at": "2026-12-31T14:40:12Z",
+    "generated_at": "2027-01-01T15:03:43Z",
     "github": "https://github.com/asmirrr/midas-ape",
     "license": "MIT",
     "data_start": "2024-03-05",
-    "data_end": "2026-12-30",
+    "data_end": "2026-12-31",
     "xau_seam_date": "2026-11-23",
-    "data_points": 712,
+    "data_points": 713,
     "signal_start": "2024-06-13",
     "backtest_start": "2024-06-14",
-    "backtest_end": "2026-12-30",
+    "backtest_end": "2026-12-31",
     "chart_start": "2024-06-13",
-    "days": 641,
-    "years": 2.5436507936507935,
+    "days": 642,
+    "years": 2.5476190476190474,
     "bootstrap": {
       "n_boot": 1000,
       "block": 10,
       "seed": 11,
       "sharpe_ci90": [
-        0.49267596814398834,
-        2.3336488657735157
+        0.4989256257789082,
+        2.318991070758352
       ],
       "cagr_ci90": [
-        0.0726607056001132,
-        0.47104435174296816
+        0.07341225986386188,
+        0.47479377080636054
       ]
     },
     "disclaimer": "Research demo only. Not investment advice. Past performance is not a forecast."
@@ -56,7 +56,7 @@
     ]
   },
   "current": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "regime": "bear_cave",
     "regime_name": "Bear Cave",
     "headline": "Nothing is invited.",
@@ -64,30 +64,30 @@
     "gold_up": false,
     "ape_up": false,
     "gate_open": false,
-    "gold_mom": -0.0957423888789144,
-    "ape_mom": -0.3324959910729576,
-    "gold_vol": 0.2406387685798526,
-    "ape_vol": 0.8076914475893813,
+    "gold_mom": -0.0986043933897619,
+    "ape_mom": -0.31966705509035875,
+    "gold_vol": 0.24325950061834944,
+    "ape_vol": 0.8115429708775324,
     "breadth": 0.0,
     "coin_moms": [
-      -0.38072669826224315,
-      -0.36798336798336806,
-      -0.1943319838056684,
-      -0.34782608695652173,
-      -0.3921971252566735,
-      -0.3346434587310496
+      -0.37841842920652013,
+      -0.35010940919037215,
+      -0.21966527196652752,
+      -0.3214285714285714,
+      -0.3570159857904085,
+      -0.3219339622641505
     ],
-    "ret7": -0.0172246935404039,
-    "froth_z": 0.5590967643146214,
+    "ret7": -0.019570098331698982,
+    "froth_z": 0.5182628697084498,
     "froth_detected": false,
     "froth": false,
-    "ape_heat": 26.53847587351031,
-    "meter": 27,
+    "ape_heat": 26.474283818707793,
+    "meter": 26,
     "meter_label": "Vault mode",
     "meter_components": {
       "trend": 0.0,
       "breadth": 0.0,
-      "calm": 6.538475873510312,
+      "calm": 6.474283818707793,
       "sobriety": 20.0
     },
     "target_gold": 0.0,
@@ -95,14 +95,14 @@
     "target_cash": 1.0
   },
   "tape": {
-    "gold_price": 3525.61,
-    "ape_index": 0.21285315982213843,
+    "gold_price": 3578.18,
+    "ape_index": 0.20640471830703355,
     "ape_index_start": 1.0,
-    "gold_mom": -0.0957423888789144,
-    "ape_mom": -0.3324959910729576,
-    "gold_vol": 0.2406387685798526,
-    "ape_vol": 0.8076914475893813,
-    "froth_z": 0.5590967643146214,
+    "gold_mom": -0.0986043933897619,
+    "ape_mom": -0.31966705509035875,
+    "gold_vol": 0.24325950061834944,
+    "ape_vol": 0.8115429708775324,
+    "froth_z": 0.5182628697084498,
     "froth": false
   },
   "series": {
@@ -748,7 +748,8 @@
       "2026-12-24",
       "2026-12-28",
       "2026-12-29",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ],
     "strategy": [
       1.0,
@@ -1336,6 +1337,7 @@
       1.769117,
       1.757878,
       1.78192,
+      1.779936,
       1.779936,
       1.779936,
       1.779936,
@@ -2036,7 +2038,8 @@
       1.567452,
       1.549053,
       1.526625,
-      1.51945
+      1.51945,
+      1.542106
     ],
     "ape": [
       1.0,
@@ -2680,7 +2683,8 @@
       0.160159,
       0.152053,
       0.152966,
-      0.156126
+      0.156126,
+      0.151341
     ],
     "static": [
       1.0,
@@ -3324,7 +3328,8 @@
       1.212157,
       1.188501,
       1.176008,
-      1.176352
+      1.176352,
+      1.183124
     ],
     "gold_timer": [
       1.0,
@@ -3912,6 +3917,7 @@
       1.589208,
       1.595464,
       1.618223,
+      1.616605,
       1.616605,
       1.616605,
       1.616605,
@@ -4612,6 +4618,7 @@
       -0.170533,
       -0.170533,
       -0.170533,
+      -0.170533,
       -0.170533
     ],
     "dd_gold": [
@@ -5256,7 +5263,8 @@
       -0.31615,
       -0.324176,
       -0.333961,
-      -0.337092
+      -0.337092,
+      -0.327207
     ],
     "w_gold": [
       0.0,
@@ -5844,6 +5852,7 @@
       0.5711,
       0.57701,
       0.57735,
+      0.0,
       0.0,
       0.0,
       0.0,
@@ -6544,6 +6553,7 @@
       0.0,
       0.0,
       0.0,
+      0.0,
       0.0
     ],
     "w_cash": [
@@ -7132,6 +7142,7 @@
       0.29068,
       0.29254,
       0.28859,
+      1.0,
       1.0,
       1.0,
       1.0,
@@ -7832,7 +7843,8 @@
       7,
       27,
       27,
-      27
+      27,
+      26
     ]
   },
   "metrics": [
@@ -7840,59 +7852,59 @@
       "id": "midas_ape",
       "name": "Midas Ape",
       "total_return": 0.779935926031875,
-      "cagr": 0.2544198081924889,
-      "volatility": 0.17731196286759843,
-      "sharpe": 1.3679662848416154,
+      "cagr": 0.253976984029576,
+      "volatility": 0.1771746262880494,
+      "sharpe": 1.3668942210613295,
       "max_drawdown": -0.18081226134369988,
-      "calmar": 1.407093779491375,
+      "calmar": 1.40464469689254,
       "final_value": 1.779935926031875,
       "is_strategy": true
     },
     {
       "id": "xauusd",
       "name": "XAUUSD buy & hold",
-      "total_return": 0.5194496937014652,
-      "cagr": 0.17876541605489038,
-      "volatility": 0.2364440578026155,
-      "sharpe": 0.8148664625321963,
+      "total_return": 0.5421060483175135,
+      "cagr": 0.18532988624435798,
+      "volatility": 0.2364257329320294,
+      "sharpe": 0.8384159184878158,
       "max_drawdown": -0.3390117328519857,
-      "calmar": 0.5273133603695666,
-      "final_value": 1.5194496937014652,
+      "calmar": 0.5466769090415935,
+      "final_value": 1.5421060483175135,
       "is_strategy": false
     },
     {
       "id": "static_80_20",
       "name": "Static 80/20",
-      "total_return": 0.17635167550635789,
-      "cagr": 0.06593490454046247,
-      "volatility": 0.2739815669513867,
-      "sharpe": 0.3700425568480864,
+      "total_return": 0.1831244679647337,
+      "cagr": 0.06823339927831817,
+      "volatility": 0.27378832721392227,
+      "sharpe": 0.37798125333302857,
       "max_drawdown": -0.3801239100190372,
-      "calmar": 0.17345634621394992,
-      "final_value": 1.1763516755063579,
+      "calmar": 0.17950304487529062,
+      "final_value": 1.1831244679647337,
       "is_strategy": false
     },
     {
       "id": "ape_basket",
       "name": "Memecoin basket",
-      "total_return": -0.8438740912334093,
-      "cagr": -0.5181340921717161,
-      "volatility": 0.9397682875736594,
-      "sharpe": -0.3144056522253583,
+      "total_return": -0.8486593018616593,
+      "cagr": -0.5234445228927433,
+      "volatility": 0.9392165395892611,
+      "sharpe": -0.3269096491086445,
       "max_drawdown": -0.9223301454893238,
-      "calmar": -0.5617664072953297,
-      "final_value": 0.15612590876659072,
+      "calmar": -0.5675240318801901,
+      "final_value": 0.15134069813834075,
       "is_strategy": false
     },
     {
       "id": "gold_timer",
       "name": "Gold timer only",
       "total_return": 0.6166049934472742,
-      "cagr": 0.20784067801991046,
-      "volatility": 0.16233454140078038,
-      "sharpe": 1.2453441766383182,
+      "cagr": 0.20748546292604542,
+      "volatility": 0.1622086446543767,
+      "sharpe": 1.2443694450714424,
       "max_drawdown": -0.19527986636725736,
-      "calmar": 1.064322102868661,
+      "calmar": 1.0625030976610428,
       "final_value": 1.6166049934472742,
       "is_strategy": false
     }
@@ -7908,7 +7920,7 @@
       "action": "80% gold + 20% ape sleeve, volatility-scaled",
       "description": "Both trends are up. The apes get a small seat at the table. If froth is extreme, the ape sleeve is halved.",
       "days": 157,
-      "share": 0.24454828660436137,
+      "share": 0.24416796267496113,
       "is_current": false
     },
     {
@@ -7921,7 +7933,7 @@
       "action": "Gold only, up to 100%, volatility-scaled",
       "description": "Gold is working and apes are not. The vault holds gold and ignores the casino.",
       "days": 272,
-      "share": 0.4236760124610592,
+      "share": 0.4230171073094868,
       "is_current": false
     },
     {
@@ -7934,7 +7946,7 @@
       "action": "Cash: no gold confirmation, no trade",
       "description": "Apes are bouncing but gold is not confirming. The gold gate stays shut and the strategy waits in cash.",
       "days": 90,
-      "share": 0.14018691588785046,
+      "share": 0.13996889580093314,
       "is_current": false
     },
     {
@@ -7946,8 +7958,8 @@
       "color": "#8b98a7",
       "action": "Cash: both engines are off",
       "description": "Both trends are down. There is nothing to own; wait for gold to turn first.",
-      "days": 123,
-      "share": 0.19158878504672897,
+      "days": 124,
+      "share": 0.19284603421461896,
       "is_current": true
     }
   ],
@@ -8105,7 +8117,7 @@
     {
       "month": "2026-12",
       "strategy": 0.0,
-      "gold": -0.034786
+      "gold": -0.020393
     }
   ],
   "rebalances": [
@@ -8199,104 +8211,104 @@
     }
   ],
   "stats": {
-    "avg_gold": 0.5361208592994471,
-    "avg_ape": 0.042933875265534965,
-    "avg_cash": 0.42094526543501803,
+    "avg_gold": 0.5352857800793545,
+    "avg_ape": 0.04286700007041731,
+    "avg_cash": 0.42184721985022827,
     "turnover": 23.90120721234277,
-    "turnover_annual": 9.396418436053631,
+    "turnover_annual": 9.381782270265386,
     "total_cost": 0.03585344693061139,
-    "cost_annual": 0.014095270868196678,
+    "cost_annual": 0.014073315617623164,
     "n_rebalances": 134,
     "froth_days": 37,
     "regime_days": {
       "midas_party": 157,
       "gold_vault": 272,
       "ape_mirage": 90,
-      "bear_cave": 123
+      "bear_cave": 124
     }
   },
   "sensitivity": {
     "start": "2024-09-04",
-    "end": "2026-12-30",
+    "end": "2026-12-31",
     "rows": [
       {
         "lookback": 21,
         "is_default": false,
         "start": "2024-09-04",
-        "end": "2026-12-30",
-        "total_return": 0.5583093887501955,
-        "cagr": 0.21056825374616261,
-        "volatility": 0.16396099324822686,
-        "sharpe": 1.2478835641436794,
+        "end": "2026-12-31",
+        "total_return": 0.5770336255666684,
+        "cagr": 0.21640546385735315,
+        "volatility": 0.16398546689791116,
+        "sharpe": 1.2770781210825897,
         "max_drawdown": -0.12657495077536762,
-        "gold_sharpe": 0.7126817882966913,
+        "gold_sharpe": 0.7379874268785473,
         "gold_max_drawdown": -0.33901173285198594
       },
       {
         "lookback": 42,
         "is_default": true,
         "start": "2024-09-04",
-        "end": "2026-12-30",
+        "end": "2026-12-31",
         "total_return": 0.6801417902131217,
-        "cagr": 0.25046659573028895,
-        "volatility": 0.18134580100743664,
-        "sharpe": 1.3241357435637213,
+        "cagr": 0.24998972381569007,
+        "volatility": 0.18119181579518617,
+        "sharpe": 1.3229995179202074,
         "max_drawdown": -0.1808122613437,
-        "gold_sharpe": 0.7126817882966913,
+        "gold_sharpe": 0.7379874268785473,
         "gold_max_drawdown": -0.33901173285198594
       },
       {
         "lookback": 63,
         "is_default": false,
         "start": "2024-09-04",
-        "end": "2026-12-30",
+        "end": "2026-12-31",
         "total_return": 0.4754414683737216,
-        "cagr": 0.18240537080238117,
-        "volatility": 0.18429450017014357,
-        "sharpe": 1.0019613677498722,
+        "cagr": 0.1820673423690462,
+        "volatility": 0.18413754311562583,
+        "sharpe": 1.001104140765219,
         "max_drawdown": -0.2142933395708333,
-        "gold_sharpe": 0.7126817882966913,
+        "gold_sharpe": 0.7379874268785473,
         "gold_max_drawdown": -0.33901173285198594
       },
       {
         "lookback": 84,
         "is_default": false,
         "start": "2024-09-04",
-        "end": "2026-12-30",
+        "end": "2026-12-31",
         "total_return": 0.6418994966599294,
-        "cagr": 0.2381255225868013,
-        "volatility": 0.18327791181816241,
-        "sharpe": 1.2579212589938644,
+        "cagr": 0.23767430477666562,
+        "volatility": 0.18312217981612236,
+        "sharpe": 1.2568425800395446,
         "max_drawdown": -0.1592857003197864,
-        "gold_sharpe": 0.7126817882966913,
+        "gold_sharpe": 0.7379874268785473,
         "gold_max_drawdown": -0.33901173285198594
       },
       {
         "lookback": 126,
         "is_default": false,
         "start": "2024-09-04",
-        "end": "2026-12-30",
+        "end": "2026-12-31",
         "total_return": 0.3658856167270734,
-        "cagr": 0.14375321418150988,
-        "volatility": 0.18427909721242744,
-        "sharpe": 0.8214721912744312,
+        "cagr": 0.14349108828113977,
+        "volatility": 0.18412194775359303,
+        "sharpe": 0.8207702977806498,
         "max_drawdown": -0.21886609175423544,
-        "gold_sharpe": 0.7126817882966913,
+        "gold_sharpe": 0.7379874268785473,
         "gold_max_drawdown": -0.33901173285198594
       }
     ]
   },
   "ablations": {
     "start": "2024-06-14",
-    "end": "2026-12-30",
+    "end": "2026-12-31",
     "rows": [
       {
         "id": "full",
         "label": "Midas Ape (default)",
         "total_return": 0.779935926031875,
-        "cagr": 0.2544198081924889,
-        "volatility": 0.17731196286759843,
-        "sharpe": 1.3679662848416154,
+        "cagr": 0.253976984029576,
+        "volatility": 0.1771746262880494,
+        "sharpe": 1.3668942210613295,
         "max_drawdown": -0.18081226134369988,
         "is_default": true
       },
@@ -8304,9 +8316,9 @@
         "id": "no_froth",
         "label": "Froth Tax off",
         "total_return": 0.7673257357907362,
-        "cagr": 0.2509184314831767,
-        "volatility": 0.17735722148249436,
-        "sharpe": 1.351883180619889,
+        "cagr": 0.2504822876737258,
+        "volatility": 0.17721982585222273,
+        "sharpe": 1.3508239039374454,
         "max_drawdown": -0.17901848551153776,
         "is_default": false
       },
@@ -8314,9 +8326,9 @@
         "id": "no_vol_target",
         "label": "Volatility target off",
         "total_return": 0.8662411764800291,
-        "cagr": 0.2779889825235815,
-        "volatility": 0.2159952658656396,
-        "sharpe": 1.2448940514068627,
+        "cagr": 0.2775007969376715,
+        "volatility": 0.2158277523929106,
+        "sharpe": 1.2439196764691867,
         "max_drawdown": -0.20619560400850412,
         "is_default": false
       },
@@ -8324,9 +8336,9 @@
         "id": "gate_open",
         "label": "Gold gate open in Ape Mirage",
         "total_return": 0.5076712138090396,
-        "cagr": 0.17516462937223776,
-        "volatility": 0.19024431052347474,
-        "sharpe": 0.9442075129720195,
+        "cagr": 0.17486921282788925,
+        "volatility": 0.1900963806925878,
+        "sharpe": 0.9434704067909867,
         "max_drawdown": -0.232785610196385,
         "is_default": false
       },
@@ -8334,9 +8346,9 @@
         "id": "no_ape_sleeve",
         "label": "No ape sleeve (gold timer only)",
         "total_return": 0.6166049934472742,
-        "cagr": 0.20784067801991046,
-        "volatility": 0.16233454140078038,
-        "sharpe": 1.2453441766383182,
+        "cagr": 0.20748546292604542,
+        "volatility": 0.1622086446543767,
+        "sharpe": 1.2443694450714424,
         "max_drawdown": -0.19527986636725736,
         "is_default": false
       }
